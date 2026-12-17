@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Marques — Acompanhe seu conserto</title>
+<meta name="description" content="Acompanhe o andamento do conserto do seu celular na Tech Marques, Belém-PB.">
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1d2639; --text:#eef2f8; --muted:#9fb0c7;
+    --accent:#ffb020; --accent2:#ff8a00; --ok:#2ecc71; --line:#2a3550; --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+  header{padding:28px 20px 8px;text-align:center}
+  .logo{font-size:30px;font-weight:800;letter-spacing:.5px}
+  .logo span{color:var(--accent)}
+  .tag{color:var(--muted);font-size:14px;margin-top:4px}
+  main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:20px 16px 32px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+  h1{font-size:20px;margin-bottom:6px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:18px;line-height:1.45}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+  input{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:17px;outline:none}
+  input:focus{border-color:var(--accent)}
+  input::placeholder{color:#5f7089}
+  button{width:100%;margin-top:20px;padding:15px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1200;font-size:17px;font-weight:800;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  .err{display:none;margin-top:16px;padding:12px;border-radius:10px;background:rgba(255,107,107,.12);color:var(--danger);font-size:14px;line-height:1.4}
+  .result{display:none;margin-top:20px}
+  .status-big{font-size:22px;font-weight:800;margin:4px 0 2px}
+  .meta{color:var(--muted);font-size:14px;line-height:1.55}
+  .meta b{color:var(--text)}
+  .timeline{margin:22px 0 6px}
+  .step{display:flex;gap:12px;position:relative;padding-bottom:22px}
+  .step:last-child{padding-bottom:2px}
+  .step::before{content:"";position:absolute;left:11px;top:26px;bottom:0;width:2px;background:var(--line)}
+  .step:last-child::before{display:none}
+  .dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;color:#0f1420;z-index:1}
+  .step.done .dot{background:var(--ok);border-color:var(--ok);color:#06280f;font-weight:800}
+  .step.now .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px rgba(255,176,32,.18)}
+  .step .t{font-weight:700;font-size:15px;padding-top:2px}
+  .step .d{color:var(--muted);font-size:13px;margin-top:1px}
+  .step.todo .t{color:var(--muted);font-weight:600}
+  .price{margin-top:14px;padding:14px;border-radius:10px;background:var(--card2);font-size:15px}
+  .price b{font-size:19px;color:var(--accent)}
+  .actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .actions a{display:block;text-align:center;padding:14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px}
+  .wa{background:#22b358;color:#04160a}
+  .ghost{border:1px solid var(--line);color:var(--text)}
+  .again{margin-top:16px;text-align:center}
+  .again a{color:var(--accent);font-size:14px;text-decoration:none;font-weight:600}
+  footer{padding:18px 16px 26px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+  footer a{color:var(--accent);text-decoration:none}
+  .upd{font-size:12px;color:#5f7089;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TECH <span>MARQUES</span></div>
+  <div class="tag">Assistência técnica de celulares · Belém-PB</div>
+</header>
+<main>
+  <div class="card">
+    <div id="form-view">
+      <h1>Acompanhe seu conserto</h1>
+      <p class="sub">Digite o código de acompanhamento que está no seu recibo e o número de WhatsApp que você deixou na loja.</p>
+      <label for="code">Código de acompanhamento</label>
+      <input id="code" type="text" placeholder="Ex.: TM-ABCDE-FGHJK" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <label for="phone">Seu WhatsApp (com DDD)</label>
+      <input id="phone" type="tel" placeholder="Ex.: (83) 99999-9999" autocomplete="tel" inputmode="tel">
+      <button id="btn" type="button">Ver andamento</button>
+      <div class="err" id="err"></div>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+</main>
+<footer>
+  Boa Vista, 68 · Belém-PB<br>
+  <a href="https://wa.me/5583998009905" target="_blank" rel="noopener">WhatsApp (83) 99800-9905</a> ·
+  <a href="https://instagram.com/techmarquespb" target="_blank" rel="noopener">@techmarquespb</a>
+  <div class="upd" id="upd"></div>
+</footer>
+<script>
+(function(){
+  var WA = "5583998009905";
+  var btn = document.getElementById("btn");
+  var errBox = document.getElementById("err");
+  var result = document.getElementById("result");
+  var formView = document.getElementById("form-view");
+
+  function normCode(c){ return (c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+  function normPhone(p){
+    var d = (p||"").replace(/\D/g,"");
+    if ((d.length===12 || d.length===13) && d.indexOf("55")===0) d = d.slice(2);
+    return d;
+  }
+  function sha256hex(text){
+    var enc = new TextEncoder().encode(text);
+    return crypto.subtle.digest("SHA-256", enc).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0"+b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
+  function fmtMoney(v){
+    if (v===null || v===undefined || v==="") return null;
+    var n = Number(v); if (isNaN(n)) return null;
+    return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  }
+  function fmtDate(s){
+    if(!s) return null;
+    var d = new Date(s); if (isNaN(d)) return s;
+    return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
+  }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  var OS_STEPS = [
+    {key:"em_analise",     t:"Em análise",            d:"Estamos avaliando seu aparelho"},
+    {key:"aguardando_peca",t:"Aguardando peça",       d:"A peça do conserto está a caminho"},
+    {key:"em_servico",     t:"Em serviço",            d:"O conserto está sendo feito"},
+    {key:"concluido",      t:"Pronto para retirada",  d:"Pode vir buscar na loja"},
+    {key:"entregue",       t:"Entregue",              d:"Aparelho entregue. Obrigado!"}
+  ];
+  function osStepIndex(etapa){
+    var map = {analise:0, em_analise:0, aguardando_peca:1, em_servico:2, concluido:3, pago:4, entregue:4, pago_entregue:4};
+    return (etapa in map) ? map[etapa] : 0;
+  }
+
+  function render(item, codeRaw){
+    var html = "";
+    var money = fmtMoney(item.valor_total);
+    if (item.tipo === "orcamento") {
+      if (item.etapa === "aguardando_aprovacao" || item.etapa === "pendente") {
+        html += '<div class="status-big">Orçamento pronto</div>';
+        html += '<p class="meta">Confira o valor e aprove pelo WhatsApp para começarmos o conserto.</p>';
+      } else if (item.etapa === "aprovado") {
+        html += '<div class="status-big">Orçamento aprovado</div>';
+        html += '<p class="meta">Seu conserto já foi iniciado. Acompanhe por aqui.</p>';
+      } else if (item.etapa === "recusado") {
+        html += '<div class="status-big">Orçamento não aprovado</div>';
+        html += '<p class="meta">Se mudar de ideia, é só chamar a gente no WhatsApp.</p>';
+      } else {
+        html += '<div class="status-big">Orçamento em andamento</div>';
+      }
+    } else {
+      var idx = osStepIndex(item.etapa);
+      html += '<div class="status-big">' + esc(OS_STEPS[idx].t) + '</div>';
+      html += '<div class="timeline">';
+      OS_STEPS.forEach(function(s,i){
+        var cls = i < idx ? "done" : (i === idx ? "now" : "todo");
+        var mark = i < idx ? "✓" : (i === idx ? "●" : "");
+        html += '<div class="step '+cls+'"><div class="dot">'+mark+'</div><div><div class="t">'+esc(s.t)+'</div><div class="d">'+esc(s.d)+'</div></div></div>';
+      });
+      html += '</div>';
+    }
+    html += '<p class="meta">';
+    if (item.aparelho) html += 'Aparelho: <b>'+esc(item.aparelho)+'</b><br>';
+    if (item.servico) html += 'Serviço: <b>'+esc(item.servico)+'</b><br>';
+    var prev = fmtDate(item.previsao);
+    if (prev) html += 'Previsão de entrega: <b>'+esc(prev)+'</b><br>';
+    var gar = fmtDate(item.garantia_ate);
+    if (gar) html += 'Garantia até: <b>'+esc(gar)+'</b><br>';
+    var upd = fmtDate(item.atualizado_em);
+    if (upd) html += 'Atualizado em: <b>'+esc(upd)+'</b>';
+    html += '</p>';
+    if (money) html += '<div class="price">Valor do serviço: <b>'+esc(money)+'</b></div>';
+    html += '<div class="actions">';
+    if (item.tipo === "orcamento" && (item.etapa === "aguardando_aprovacao" || item.etapa === "pendente")) {
+      var msg = encodeURIComponent("Olá! Aprovo o orçamento do código " + codeRaw + ". Pode começar o conserto.");
+      html += '<a class="wa" href="https://wa.me/'+WA+'?text='+msg+'" target="_blank" rel="noopener">Aprovar pelo WhatsApp</a>';
+    } else {
+      var msg2 = encodeURIComponent("Olá! Quero falar sobre meu conserto, código " + codeRaw + ".");
+      html += '<a class="wa" href="https://wa.me/'+WA+'?text='+msg2+'" target="_blank" rel="noopener">Falar com a loja no WhatsApp</a>';
+    }
+    html += '</div>';
+    html += '<div class="again"><a href="#" id="again">Consultar outro código</a></div>';
+    result.innerHTML = html;
+    formView.style.display = "none";
+    result.style.display = "block";
+    document.getElementById("again").addEventListener("click", function(e){
+      e.preventDefault();
+      result.style.display = "none";
+      formView.style.display = "block";
+      errBox.style.display = "none";
+    });
+  }
+
+  function showErr(msg){
+    errBox.textContent = msg;
+    errBox.style.display = "block";
+  }
+
+  function lookup(){
+    var codeRaw = document.getElementById("code").value.trim().toUpperCase();
+    var code = normCode(codeRaw);
+    var phone = normPhone(document.getElementById("phone").value);
+    errBox.style.display = "none";
+    if (code.length < 6) { showErr("Confira o código de acompanhamento no seu recibo e tente de novo."); return; }
+    if (phone.length < 10) { showErr("Digite seu WhatsApp com DDD, o mesmo número que você deixou na loja."); return; }
+    btn.disabled = true; btn.textContent = "Buscando...";
+    sha256hex(code + "|" + phone).then(function(hash){
+      return fetch("status.json?v=" + Date.now(), {cache:"no-store"}).then(function(r){
+        if(!r.ok) throw new Error("fetch");
+        return r.json();
+      }).then(function(data){
+        btn.disabled = false; btn.textContent = "Ver andamento";
+        if (data && data.atualizado_em) {
+          document.getElementById("upd").textContent = "Status atualizados em " + fmtDate(data.atualizado_em);
+        }
+        var item = data && data.itens ? data.itens[hash] : null;
+        if (!item) {
+          showErr("Não encontramos esse código com esse telefone. Confira os dois e tente de novo — ou chama a gente no WhatsApp.");
+          return;
+        }
+        render(item, codeRaw);
+      });
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = "Ver andamento";
+      showErr("Não foi possível consultar agora. Tente de novo em instantes ou fale com a loja no WhatsApp.");
+    });
+  }
+
+  btn.addEventListener("click", lookup);
+  document.getElementById("phone").addEventListener("keydown", function(e){ if(e.key==="Enter") lookup(); });
+  document.getElementById("code").addEventListener("keydown", function(e){ if(e.key==="Enter") lookup(); });
+})();
+</script>
+</body>
+</html>
