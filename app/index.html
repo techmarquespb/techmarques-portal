@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4fd6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Reparo Celular — Tech Marques</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f1420; --card:#171f31; --card2:#1d2740; --line:#263355;
+  --text:#eef2fb; --muted:#9fb0d0; --accent:#2f7bff; --accent2:#0b4fd6;
+  --ok:#2fbf71; --warn:#ffb020; --bad:#ff5d5d; --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:30;background:rgba(15,20,32,.96);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+header.top img.logo{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(47,123,255,.55);background:#000}
+header.top .t{flex:1;min-width:0}
+header.top .t b{font-size:17px;display:block;line-height:1.1}
+header.top .t span{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--card2);color:var(--muted)}
+.chip.ok{color:#b9f4d4;border-color:#1f6b45;background:#123524}
+.chip.err{color:#ffc9c9;border-color:#7a2b2b;background:#3a1717}
+main{padding:14px 14px 110px;max-width:760px;margin:0 auto}
+.view{display:none}
+.view.active{display:block}
+h2{font-size:20px;margin:4px 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.stat .n{font-size:24px;font-weight:800}
+.stat .l{font-size:13px;color:var(--muted);margin-top:2px}
+.stat.blue .n{color:var(--accent)} .stat.green .n{color:var(--ok)} .stat.warn .n{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--accent2);color:#fff;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.green{background:#128c4a}
+.btn.danger{background:#8c2323}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.spacer{flex:1}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0c1120;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.hint{font-size:12px;color:var(--accent);margin-top:4px}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:13px}
+.oscard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.oscard:active{background:var(--card2)}
+.oscard .head{display:flex;gap:8px;align-items:center}
+.oscard .num{font-weight:800;color:var(--accent)}
+.oscard .dev{font-weight:700}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.b-analise{background:#3a3f66;color:#cfd6ff}.b-aguardando_peca{background:#5c4310;color:#ffd98a}
+.b-em_servico{background:#0d3f7a;color:#a9d2ff}.b-concluido{background:#0f5c33;color:#a9f0c7}
+.b-pago_entregue{background:#123524;color:#7fe3ab}.b-cancelado{background:#4a1d1d;color:#ffb3b3}
+.b-pendente{background:#5c4310;color:#ffd98a}.b-aprovado{background:#0f5c33;color:#a9f0c7}.b-recusado{background:#4a1d1d;color:#ffb3b3}
+.stage-title{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:15px;font-weight:800}
+.stage-title .cnt{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--muted)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(13,18,30,.98);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.bottom button{flex:1;background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;padding:6px 2px;cursor:pointer;border-radius:10px}
+nav.bottom button .ic{display:block;font-size:21px;line-height:1.1}
+nav.bottom button.active{color:var(--accent)}
+nav.bottom button.central{color:#fff}
+nav.bottom button.central .ic{background:var(--accent2);width:44px;height:44px;line-height:44px;border-radius:50%;margin:-16px auto 2px;font-size:26px;box-shadow:0 4px 14px rgba(11,79,214,.5)}
+.menuitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:15px;margin-bottom:10px;font-size:16px;font-weight:700;cursor:pointer}
+.menuitem .ic{font-size:22px}
+.itemrow{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#121a2c}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.checks label{display:flex;gap:8px;align-items:center;margin:0;background:#0c1120;border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);font-size:14px}
+.checks input{width:20px;height:20px;accent-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.r,th.r{text-align:right}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv b{text-align:right}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.photos .ph{position:relative}
+.photos img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.photos .del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.7);color:#fff;border:0;border-radius:50%;width:24px;height:24px;cursor:pointer}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:#1d2740;border:1px solid var(--accent);color:var(--text);padding:11px 16px;border-radius:12px;font-size:14px;display:none;max-width:92vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.alert{background:#3a2c10;border:1px solid #7a5a12;color:#ffe1a3;border-radius:12px;padding:11px 13px;margin-bottom:10px;font-size:14px}
+.warr-hl{border-color:var(--ok)!important;background:#10261a!important}
+#printArea{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  header.top,nav.bottom,main,#toast{display:none!important}
+  #printArea{display:block;color:#000;font-size:13px}
+  #printArea .ph{display:flex;align-items:center;gap:12px;border-bottom:2px solid #0b4fd6;padding-bottom:8px;margin-bottom:12px}
+  #printArea .ph img{width:64px;height:64px;border-radius:50%}
+  #printArea h1{font-size:20px;margin:0;color:#0b4fd6}
+  #printArea table td,#printArea table th{border-bottom:1px solid #ccc}
+  #printArea .sig{display:flex;gap:40px;margin-top:44px}
+  #printArea .sig div{flex:1;border-top:1px solid #000;padding-top:4px;text-align:center;font-size:12px}
+  #printArea .code{font-size:16px;font-weight:800;border:2px dashed #0b4fd6;border-radius:8px;padding:8px;text-align:center;margin:12px 0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="logo.jpg" alt="Tech Marques">
+  <div class="t"><b>Reparo Celular</b><span>Tech Marques · Assistência Técnica</span></div>
+  <span id="syncChip" class="chip">portal: —</span>
+</header>
+<main id="main"></main>
+<nav class="bottom" id="bottomNav">
+  <button data-nav="painel"><span class="ic">▦</span>Painel</button>
+  <button data-nav="bancada"><span class="ic">🛠</span>Bancada</button>
+  <button data-nav="nova" class="central"><span class="ic">+</span>Nova OS</button>
+  <button data-nav="mais"><span class="ic">☰</span>Mais</button>
+</nav>
+<div id="toast"></div>
+<div id="printArea"></div>
+<script>
+"use strict";
+/* ============ Estado e persistência ============ */
+const LS_KEY = "techmarques_reparo_v1";
+const WARRANTY_TEXT = "A garantia cobre o serviço realizado e a peça substituída, pelo prazo informado nesta ordem de serviço (90 dias, salvo prazo diferente registrado). Dentro do prazo, defeitos do reparo ou da peça são corrigidos sem custo, após avaliação técnica. Não cobre: queda, trinca ou dano físico novo; contato com líquido; mau uso; defeitos não relacionados ao serviço; aparelho aberto ou reparado por terceiros após a entrega; desgaste natural. Tela: trincas e manchas por impacto não são cobertas. Bateria: garantia contra defeito de fabricação, não contra desgaste de uso. Para acionar a garantia, apresente o aparelho com este comprovante ou o código de acompanhamento; o prazo de reparo em garantia é de até 30 dias, conforme o Código de Defesa do Consumidor. A loja não se responsabiliza pelos dados do aparelho: recomenda-se backup antes do serviço. Aparelhos não retirados em 90 dias após o aviso de pronto poderão ser destinados conforme a legislação.";
+const STAGES = [
+  ["analise", "Em análise"],
+  ["aguardando_peca", "Aguardando peça"],
+  ["em_servico", "Em serviço"],
+  ["concluido", "Concluído"],
+  ["pago_entregue", "Pago e entregue"],
+  ["cancelado", "Cancelado"]
+];
+const STAGE_LABEL = Object.fromEntries(STAGES);
+const CHECKLIST_ITEMS = ["Liga", "Carrega", "Botões ok", "Tela ok", "Touch ok", "Câmera ok", "Áudio ok", "Wi-Fi ok"];
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+function seedState() {
+  return {
+    clients: [], orders: [], parts: [], transactions: [],
+    services: [
+      { id: 1, name: "Troca de tela", warrantyDays: 90 },
+      { id: 2, name: "Troca de bateria", warrantyDays: 90 },
+      { id: 3, name: "Troca de conector de carga", warrantyDays: 90 },
+      { id: 4, name: "Troca de tampa traseira", warrantyDays: 90 },
+      { id: 5, name: "Troca de câmera", warrantyDays: 90 },
+      { id: 6, name: "Reparo de placa", warrantyDays: 90 },
+      { id: 7, name: "Desbloqueio / atualização de software", warrantyDays: 0 },
+      { id: 8, name: "Limpeza e diagnóstico", warrantyDays: 0 }
+    ],
+    settings: {
+      shopName: "Tech Marques",
+      shopAddress: "Boa Vista, 68 — Belém/PB · CEP 58255-000",
+      shopPhone: "(83) 99800-9905",
+      shopInstagram: "@techmarquespb",
+      portalUrl: "https://techmarquespb.github.io/techmarques-portal/",
+      warrantyText: WARRANTY_TEXT,
+      githubToken: ""
+    },
+    seq: { order: 1, client: 1, part: 1, service: 100, transaction: 1 },
+    lastSync: ""
+  };
+}
+let S;
+try {
+  const raw = localStorage.getItem(LS_KEY);
+  S = raw ? JSON.parse(raw) : seedState();
+  if (!S.settings) S = seedState();
+} catch (e) { S = seedState(); }
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { toast("Erro ao salvar: " + e.message); } }
+
+/* ============ Utilidades ============ */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function fmtBRL(cents) {
+  const v = (Number(cents) || 0) / 100;
+  return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function moneyInput(cents) { return ((Number(cents) || 0) / 100).toFixed(2).replace(".", ","); }
+function parseMoney(str) {
+  if (str == null) return 0;
+  let s = String(str).replace(/[^\d.,-]/g, "").trim();
+  if (!s) return 0;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  const v = parseFloat(s);
+  return isNaN(v) ? 0 : Math.round(v * 100);
+}
+function fmtDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso); if (isNaN(d)) return "—";
+  return d.toLocaleDateString("pt-BR", { timeZone: "UTC" });
+}
+function fmtDateTime(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso); if (isNaN(d)) return "—";
+  return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function toLocalInput(iso) {
+  if (!iso) return "";
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function nowISO() { return new Date().toISOString(); }
+function genCode() {
+  const rnd = new Uint8Array(10);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(rnd);
+  else for (let i = 0; i < 10; i++) rnd[i] = Math.floor(Math.random() * 256);
+  const part = (a) => a.map((n) => CODE_ALPHABET[n % CODE_ALPHABET.length]).join("");
+  return "TM-" + part(Array.from(rnd.slice(0, 5))) + "-" + part(Array.from(rnd.slice(5, 10)));
+}
+function digits(s) { return String(s || "").replace(/\D/g, ""); }
+function normPhone(s) {
+  let d = digits(s);
+  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
+  return d;
+}
+function normCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+async function sha256hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function toast(msg, ms) {
+  const t = $("#toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", ms || 3200);
+}
+function orderTotal(o) { return (o.items || []).reduce((a, i) => a + (i.qty || 1) * (i.unitPriceCents || 0), 0); }
+function orderCost(o) { return (o.items || []).reduce((a, i) => a + (i.qty || 1) * (i.costCents || 0), 0); }
+function deviceName(o) { return ((o.brand || "") + " " + (o.model || "")).trim() || "Aparelho"; }
+function servicesSummary(o) { return (o.items || []).map((i) => i.description).filter(Boolean).join(", "); }
+function waLink(phone, text) { return "https://wa.me/55" + normPhone(phone) + "?text=" + encodeURIComponent(text); }
+
+/* ============ Fotos (IndexedDB) ============ */
+let idbOk = true;
+function idbOpen() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error("sem IndexedDB"));
+    const r = indexedDB.open("techmarques_fotos", 1);
+    r.onupgradeneeded = () => { const db = r.result; const st = db.createObjectStore("photos", { keyPath: "id" }); st.createIndex("orderId", "orderId"); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function photoAdd(orderId, file) {
+  const dataUrl = await resizeImage(file, 1024);
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("photos", "readwrite");
+    tx.objectStore("photos").put({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), orderId, dataUrl, createdAt: nowISO() });
+    tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
+  });
+}
+async function photosOf(orderId) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const rq = db.transaction("photos").objectStore("photos").index("orderId").getAll(orderId);
+      rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error);
+    });
+  } catch (e) { idbOk = false; return []; }
+}
+async function photoDel(id) {
+  try {
+    const db = await idbOpen();
+    await new Promise((res) => { const tx = db.transaction("photos", "readwrite"); tx.objectStore("photos").delete(id); tx.oncomplete = res; tx.onerror = res; });
+  } catch (e) {}
+}
+async function photosDelOrder(orderId) { const ps = await photosOf(orderId); for (const p of ps) await photoDel(p.id); }
+function resizeImage(file, max) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      res(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ============ Sincronização do portal ============ */
+const GH_API = "https://api.github.com/repos/techmarquespb/techmarques-portal/contents/status.json";
+async function buildPortalPayload() {
+  const itens = {};
+  const now = Date.now();
+  for (const o of S.orders) {
+    let tipo, etapa;
+    if (o.kind === "orcamento") {
+      if (o.quoteStatus !== "pendente") continue;
+      tipo = "orcamento"; etapa = "pendente";
+    } else {
+      if (o.status === "cancelado") continue;
+      if (o.status === "pago_entregue") {
+        const del = o.deliveredAt ? new Date(o.deliveredAt).getTime() : 0;
+        if (!del || now - del > 60 * 86400000) continue;
+      }
+      tipo = "os"; etapa = o.status;
+    }
+    if (!o.trackingCode || !o.clientPhone) continue;
+    const chave = await sha256hex(normCode(o.trackingCode) + "|" + normPhone(o.clientPhone));
+    itens[chave] = {
+      tipo, etapa,
+      aparelho: deviceName(o),
+      servico: servicesSummary(o),
+      valor_total: orderTotal(o) / 100,
+      previsao: o.dueAt || null,
+      garantia_ate: o.warrantyUntil || null,
+      atualizado_em: o.updatedAt || nowISO()
+    };
+  }
+  return { atualizado_em: nowISO(), itens };
+}
+function setSyncChip(state, text) {
+  const c = $("#syncChip"); if (!c) return;
+  c.className = "chip" + (state === "ok" ? " ok" : state === "err" ? " err" : "");
+  c.textContent = text;
+}
+let syncTimer = null, syncing = false;
+function scheduleSync() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncPortal(false); }, 2000);
+}
+async function syncPortal(manual) {
+  const token = (S.settings.githubToken || "").trim();
+  if (!token) { if (manual) toast("Cole o token do GitHub em Mais → Loja para sincronizar."); setSyncChip("", "portal: sem token"); return false; }
+  if (!navigator.onLine) { if (manual) toast("Sem internet agora. A sincronização roda quando a conexão voltar."); setSyncChip("err", "portal: offline"); return false; }
+  if (syncing) return false;
+  syncing = true; setSyncChip("", "portal: sincronizando…");
+  try {
+    const payload = await buildPortalPayload();
+    const json = JSON.stringify(payload);
+    const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
+    let sha = null;
+    const g = await fetch(GH_API, { headers });
+    if (g.ok) { const gj = await g.json(); sha = gj.sha; }
+    else if (g.status !== 404) throw new Error("GitHub respondeu " + g.status);
+    const body = { message: "Atualizar status do portal", content: btoa(unescape(encodeURIComponent(json))) };
+    if (sha) body.sha = sha;
+    const p = await fetch(GH_API, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, headers), body: JSON.stringify(body) });
+    if (!p.ok) throw new Error("GitHub respondeu " + p.status + " ao publicar");
+    S.lastSync = nowISO(); save();
+    setSyncChip("ok", "portal: sincronizado");
+    if (manual) toast("Portal sincronizado! Os clientes já veem o andamento atualizado.");
+    const el = $("#lastSyncText"); if (el) el.textContent = "Última sincronização: " + fmtDateTime(S.lastSync);
+    return true;
+  } catch (e) {
+    setSyncChip("err", "portal: erro");
+    if (manual) toast("Não deu para sincronizar: " + e.message + ". Confira o token e a internet.");
+    return false;
+  } finally { syncing = false; }
+}
+window.addEventListener("online", () => scheduleSync());
+
+/* ============ Regras de negócio ============ */
+function findOrder(id) { return S.orders.find((o) => o.id === id); }
+function findClient(id) { return S.clients.find((c) => c.id === id); }
+function findPart(id) { return S.parts.find((p) => p.id === id); }
+function findService(id) { return S.services.find((s) => s.id === id); }
+function stockReverse(o) {
+  if (!o.stockApplied) return;
+  for (const pid in o.stockApplied) { const p = findPart(Number(pid)); if (p) p.qty += o.stockApplied[pid]; }
+  o.stockApplied = {};
+}
+function stockApply(o) {
+  o.stockApplied = {};
+  if (o.status === "cancelado") return;
+  for (const i of o.items || []) {
+    if (i.partId) {
+      const p = findPart(i.partId);
+      if (p) { p.qty -= (i.qty || 1); o.stockApplied[i.partId] = (o.stockApplied[i.partId] || 0) + (i.qty || 1); }
+    }
+  }
+}
+function registerPaymentDelta(o, oldPaid) {
+  const delta = (o.paidCents || 0) - (oldPaid || 0);
+  if (delta === 0) return;
+  S.transactions.push({
+    id: S.seq.transaction++, type: delta > 0 ? "receita" : "despesa",
+    description: (delta > 0 ? "Pagamento OS #" : "Estorno OS #") + o.number + " — " + o.clientName,
+    amountCents: Math.abs(delta), date: nowISO(), orderId: o.id
+  });
+}
+function deliverOrder(o) {
+  o.deliveredAt = nowISO();
+  const days = Number(o.warrantyDays) || 0;
+  o.warrantyUntil = days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
+}
+function setOrderStatus(o, status) {
+  const was = o.status;
+  o.status = status;
+  if (status === "cancelado") stockReverse(o);
+  else if (was === "cancelado") stockApply(o);
+  if (status === "pago_entregue" && was !== "pago_entregue") deliverOrder(o);
+  o.updatedAt = nowISO();
+  save(); scheduleSync();
+}
+function suggestPrice(model, serviceId, excludeOrderId) {
+  const m = String(model || "").trim().toLowerCase();
+  if (!m || !serviceId) return null;
+  let best = null;
+  for (const o of S.orders) {
+    if (o.id === excludeOrderId || o.status === "cancelado") continue;
+    if (String(o.model || "").trim().toLowerCase() !== m) continue;
+    for (const i of o.items || []) {
+      if (i.serviceId === serviceId && i.unitPriceCents > 0) {
+        if (!best || (o.updatedAt || "") > (best.at || "")) best = { cents: i.unitPriceCents, at: o.updatedAt };
+      }
+    }
+  }
+  return best ? best.cents : null;
+}
+function maxWarrantyFromItems(items) {
+  let mx = 0;
+  for (const i of items || []) { const sv = i.serviceId ? findService(i.serviceId) : null; if (sv) mx = Math.max(mx, Number(sv.warrantyDays) || 0); }
+  return mx;
+}
+function lowStockParts() { return S.parts.filter((p) => p.qty <= (p.minQty || 0)); }
+function receivableCents() {
+  return S.orders.filter((o) => o.kind === "os" && o.status !== "cancelado")
+    .reduce((a, o) => a + Math.max(0, orderTotal(o) - (o.paidCents || 0)), 0);
+}
+
+/* ============ Navegação ============ */
+let currentView = "painel";
+let detailOrderId = null;
+let editingOrderId = null;
+let formKind = "os";
+function go(view) {
+  currentView = view;
+  $$("#bottomNav button").forEach((b) => b.classList.toggle("active", b.dataset.nav === view || (view !== "painel" && view !== "bancada" && view !== "nova" && b.dataset.nav === "mais")));
+  render();
+  window.scrollTo(0, 0);
+}
+$("#bottomNav").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.nav === "nova") { openOrderForm(null, "os"); return; }
+  go(b.dataset.nav);
+});
+function render() {
+  const m = $("#main");
+  if (currentView === "painel") m.innerHTML = viewPainel();
+  else if (currentView === "bancada") m.innerHTML = viewBancada();
+  else if (currentView === "mais") m.innerHTML = viewMais();
+  else if (currentView === "clientes") m.innerHTML = viewClientes();
+  else if (currentView === "cliente") m.innerHTML = viewCliente();
+  else if (currentView === "orcamentos") m.innerHTML = viewOrcamentos();
+  else if (currentView === "estoque") m.innerHTML = viewEstoque();
+  else if (currentView === "financeiro") m.innerHTML = viewFinanceiro();
+  else if (currentView === "garantias") m.innerHTML = viewGarantias();
+  else if (currentView === "loja") { m.innerHTML = viewLoja(); bindLoja(); }
+  else if (currentView === "backup") m.innerHTML = viewBackup();
+  else if (currentView === "servicos") m.innerHTML = viewServicos();
+  else if (currentView === "os-detail") { m.innerHTML = viewOrderDetail(); bindOrderDetail(); }
+  else if (currentView === "os-form") { m.innerHTML = viewOrderForm(); bindOrderForm(); }
+}
+function badge(o) {
+  if (o.kind === "orcamento") return '<span class="badge b-' + o.quoteStatus + '">' + ({ pendente: "Pendente", aprovado: "Aprovado", recusado: "Recusado" }[o.quoteStatus]) + "</span>";
+  return '<span class="badge b-' + o.status + '">' + STAGE_LABEL[o.status] + "</span>";
+}
+function osCard(o) {
+  const total = orderTotal(o), saldo = total - (o.paidCents || 0);
+  return '<div class="oscard" onclick="openOrder(' + o.id + ')">' +
+    '<div class="head"><span class="num">' + (o.kind === "orcamento" ? "ORC" : "OS") + " #" + o.number + '</span>' + badge(o) + '<span class="spacer"></span><b>' + fmtBRL(total) + "</b></div>" +
+    '<div class="dev" style="margin-top:4px">' + esc(deviceName(o)) + "</div>" +
+    '<div class="muted small">' + esc(o.clientName) + " · " + esc(servicesSummary(o) || "—") + "</div>" +
+    '<div class="muted small">Previsão: ' + fmtDate(o.dueAt) + (saldo > 0 && o.kind === "os" ? ' · <span style="color:var(--warn)">saldo ' + fmtBRL(saldo) + "</span>" : "") + "</div></div>";
+}
+
+/* ============ Painel ============ */
+function viewPainel() {
+  const os = S.orders.filter((o) => o.kind === "os");
+  const abertas = os.filter((o) => !["pago_entregue", "cancelado"].includes(o.status)).length;
+  const prontas = os.filter((o) => o.status === "concluido").length;
+  const now = new Date();
+  const fatMes = S.transactions.filter((t) => t.type === "receita" && new Date(t.date).getMonth() === now.getMonth() && new Date(t.date).getFullYear() === now.getFullYear())
+    .reduce((a, t) => a + t.amountCents, 0);
+  const low = lowStockParts();
+  const ultimas = os.slice().sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")).slice(0, 5);
+  let h = "<h2>Painel</h2>";
+  if (installPrompt) h += '<div class="card"><b>Instale o app no celular</b><div class="muted small" style="margin:4px 0 10px">Ícone na tela inicial, tela cheia e funciona sem internet.</div><button class="btn block" onclick="doInstall()">Instalar app</button></div>';
+  if (!S.settings.githubToken) h += '<div class="alert">Para o cliente acompanhar o conserto pelo site, cole o token do GitHub em <b>Mais → Loja</b>. Sem ele, o portal não atualiza.</div>';
+  h += '<div class="grid2">' +
+    '<div class="stat blue"><div class="n">' + abertas + '</div><div class="l">OS abertas</div></div>' +
+    '<div class="stat green"><div class="n">' + prontas + '</div><div class="l">Prontas p/ retirada</div></div>' +
+    '<div class="stat"><div class="n">' + fmtBRL(fatMes) + '</div><div class="l">Faturamento do mês</div></div>' +
+    '<div class="stat warn"><div class="n">' + fmtBRL(receivableCents()) + '</div><div class="l">A receber</div></div></div>';
+  if (low.length) h += '<h3>⚠ Estoque baixo</h3>' + low.map((p) => '<div class="alert">' + esc(p.name) + " — restam <b>" + p.qty + "</b> (mínimo " + (p.minQty || 0) + ")</div>").join("");
+  h += "<h3>Últimas OS</h3>";
+  h += ultimas.length ? ultimas.map(osCard).join("") : '<div class="empty">Nenhuma OS ainda.<br>Toque em <b>+ Nova OS</b> para começar.</div>';
+  return h;
+}
+
+/* ============ Bancada ============ */
+const NEXT_STAGE = { analise: "aguardando_peca", aguardando_peca: "em_servico", em_servico: "concluido", concluido: "pago_entregue" };
+function viewBancada() {
+  let h = "<h2>Bancada</h2>";
+  const os = S.orders.filter((o) => o.kind === "os");
+  if (!os.length) return h + '<div class="empty">Nenhuma OS na bancada.</div>';
+  for (const [st, label] of STAGES) {
+    const list = os.filter((o) => o.status === st).sort((a, b) => (a.dueAt || "9999").localeCompare(b.dueAt || "9999"));
+    if (!list.length) continue;
+    h += '<div class="stage-title"><span class="badge b-' + st + '">' + label + '</span><span class="cnt">' + list.length + "</span></div>";
+    for (const o of list) {
+      h += osCard(o);
+      if (NEXT_STAGE[st]) h += '<div style="margin:-4px 0 12px"><button class="btn small ghost" onclick="advanceStage(' + o.id + ')">Avançar → ' + STAGE_LABEL[NEXT_STAGE[st]] + "</button></div>";
+    }
+  }
+  return h;
+}
+function advanceStage(id) {
+  const o = findOrder(id); if (!o || !NEXT_STAGE[o.status]) return;
+  setOrderStatus(o, NEXT_STAGE[o.status]);
+  toast("OS #" + o.number + " → " + STAGE_LABEL[o.status]);
+  if (o.status === "pago_entregue") { detailOrderId = o.id; go("os-detail"); return; }
+  render();
+}
+
+/* ============ Mais ============ */
+function viewMais() {
+  const items = [
+    ["clientes", "👥", "Clientes"], ["orcamentos", "📝", "Orçamentos"], ["estoque", "📦", "Estoque de peças"],
+    ["servicos", "🧰", "Serviços"], ["financeiro", "💰", "Financeiro"], ["garantias", "🛡", "Garantias"],
+    ["loja", "🏪", "Loja e portal"], ["backup", "💾", "Backup"]
+  ];
+  return "<h2>Mais</h2>" + items.map(([v, ic, l]) => '<button class="menuitem" onclick="go(\'' + v + '\')"><span class="ic">' + ic + "</span>" + l + "</button>").join("");
+}
+
+/* ============ Clientes ============ */
+let clientSearch = "", detailClientId = null;
+function viewClientes() {
+  const q = clientSearch.toLowerCase();
+  const list = S.clients.filter((c) => !q || c.name.toLowerCase().includes(q) || digits(c.phone).includes(digits(q)));
+  let h = '<h2>Clientes</h2><input placeholder="Buscar por nome ou telefone" value="' + esc(clientSearch) + '" oninput="clientSearch=this.value;render();var i=$(\'#main input\');i.focus();i.setSelectionRange(i.value.length,i.value.length)">';
+  h += '<div style="height:10px"></div>';
+  h += list.length ? list.map((c) => {
+    const n = S.orders.filter((o) => o.clientId === c.id).length;
+    return '<div class="oscard" onclick="openClient(' + c.id + ')"><div class="dev">' + esc(c.name) + '</div><div class="muted small">' + esc(c.phone) + " · " + n + " OS/orçamento(s)</div></div>";
+  }).join("") : '<div class="empty">Nenhum cliente encontrado.</div>';
+  return h;
+}
+function openClient(id) { detailClientId = id; go("cliente"); }
+function viewCliente() {
+  const c = findClient(detailClientId); if (!c) return '<div class="empty">Cliente não encontrado.</div>';
+  const hist = S.orders.filter((o) => o.clientId === c.id).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  let h = '<button class="btn small ghost" onclick="go(\'clientes\')">← Clientes</button><h2 style="margin-top:10px">' + esc(c.name) + "</h2>";
+  h += '<div class="card">' +
+    '<div class="kv"><span>WhatsApp</span><b>' + esc(c.phone) + "</b></div>" +
+    (c.address ? '<div class="kv"><span>Endereço</span><b>' + esc(c.address) + "</b></div>" : "") +
+    (c.document ? '<div class="kv"><span>Documento</span><b>' + esc(c.document) + "</b></div>" : "") +
+    (c.email ? '<div class="kv"><span>E-mail</span><b>' + esc(c.email) + "</b></div>" : "") +
+    (c.notes ? '<div class="kv"><span>Observações</span><b>' + esc(c.notes) + "</b></div>" : "") +
+    '<div class="row wrap" style="margin-top:12px"><a class="btn small green" target="_blank" href="' + waLink(c.phone, "Olá, " + c.name + "! Aqui é da Tech Marques.") + '">WhatsApp</a>' +
+    '<button class="btn small ghost" onclick="editClient(' + c.id + ')">Editar</button>' +
+    '<button class="btn small danger" onclick="deleteClient(' + c.id + ')">Excluir</button></div></div>';
+  h += "<h3>Histórico</h3>" + (hist.length ? hist.map(osCard).join("") : '<div class="empty">Sem OS ou orçamentos.</div>');
+  return h;
+}
+function editClient(id) {
+  const c = findClient(id); if (!c) return;
+  const name = prompt("Nome do cliente:", c.name); if (name === null) return;
+  const phone = prompt("WhatsApp (com DDD):", c.phone); if (phone === null) return;
+  const address = prompt("Endereço:", c.address || ""); if (address === null) return;
+  const doc = prompt("Documento (CPF/RG):", c.document || ""); if (doc === null) return;
+  const email = prompt("E-mail:", c.email || ""); if (email === null) return;
+  const notes = prompt("Observações:", c.notes || ""); if (notes === null) return;
+  Object.assign(c, { name: name.trim() || c.name, phone: phone.trim(), address, document: doc, email, notes });
+  S.orders.forEach((o) => { if (o.clientId === c.id) { o.clientName = c.name; o.clientPhone = c.phone; } });
+  save(); render(); toast("Cliente atualizado.");
+}
+function deleteClient(id) {
+  const c = findClient(id); if (!c) return;
+  if (!confirm("Excluir o cliente " + c.name + "? As OS dele continuam no histórico.")) return;
+  S.clients = S.clients.filter((x) => x.id !== id); save(); go("clientes"); toast("Cliente excluído.");
+}
+
+/* ============ Orçamentos ============ */
+function viewOrcamentos() {
+  const list = S.orders.filter((o) => o.kind === "orcamento").sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  let h = '<h2>Orçamentos</h2><button class="btn block" onclick="openOrderForm(null,\'orcamento\')">+ Novo orçamento</button><div style="height:12px"></div>';
+  h += list.length ? list.map(osCard).join("") : '<div class="empty">Nenhum orçamento ainda.</div>';
+  return h;
+}
+
+/* ============ Estoque ============ */
+let editingPartId = null;
+function viewEstoque() {
+  let h = '<h2>Estoque de peças</h2><button class="btn block" onclick="editPart(null)">+ Nova peça</button><div style="height:12px"></div>';
+  if (editingPartId !== null) {
+    const p = editingPartId ? findPart(editingPartId) : { name: "", costCents: 0, salePriceCents: 0, qty: 0, minQty: 1 };
+    h += '<div class="card"><h3 style="margin-top:0">' + (editingPartId ? "Editar peça" : "Nova peça") + "</h3>" +
+      '<label>Nome da peça</label><input id="pName" value="' + esc(p.name) + '" placeholder="Ex.: Tela Galaxy A54">' +
+      '<div class="grid2"><div><label>Custo (R$)</label><input id="pCost" inputmode="decimal" value="' + moneyInput(p.costCents) + '"></div>' +
+      '<div><label>Preço de venda sugerido (R$)</label><input id="pSale" inputmode="decimal" value="' + moneyInput(p.salePriceCents) + '"></div>' +
+      '<div><label>Quantidade</label><input id="pQty" type="number" value="' + p.qty + '"></div>' +
+      '<div><label>Estoque mínimo</label><input id="pMin" type="number" value="' + (p.minQty || 0) + '"></div></div>' +
+      '<div class="row" style="margin-top:14px"><button class="btn" onclick="savePart()">Salvar peça</button><button class="btn ghost" onclick="editingPartId=null;render()">Cancelar</button></div></div>';
+  }
+  if (!S.parts.length) return h + '<div class="empty">Nenhuma peça cadastrada.</div>';
+  h += S.parts.map((p) => {
+    const low = p.qty <= (p.minQty || 0);
+    return '<div class="card"><div class="row"><b>' + esc(p.name) + '</b><span class="spacer"></span>' +
+      (low ? '<span class="badge b-aguardando_peca">estoque baixo</span>' : "") + "</div>" +
+      '<div class="muted small">Custo ' + fmtBRL(p.costCents) + " · venda " + fmtBRL(p.salePriceCents) + " · mínimo " + (p.minQty || 0) + "</div>" +
+      '<div class="row" style="margin-top:8px"><button class="btn small ghost" onclick="adjustPart(' + p.id + ',-1)">−</button><b>' + p.qty + ' un.</b><button class="btn small ghost" onclick="adjustPart(' + p.id + ',1)">+</button><span class="spacer"></span>' +
+      '<button class="btn small ghost" onclick="editPart(' + p.id + ')">Editar</button><button class="btn small danger" onclick="deletePart(' + p.id + ')">Excluir</button></div></div>';
+  }).join("");
+  return h;
+}
+function editPart(id) { editingPartId = id === null ? 0 : id; render(); }
+function savePart() {
+  const name = $("#pName").value.trim(); if (!name) return toast("Dê um nome para a peça.");
+  const data = { name, costCents: parseMoney($("#pCost").value), salePriceCents: parseMoney($("#pSale").value), qty: parseInt($("#pQty").value) || 0, minQty: parseInt($("#pMin").value) || 0 };
+  if (editingPartId) Object.assign(findPart(editingPartId), data);
+  else S.parts.push(Object.assign({ id: S.seq.part++ }, data));
+  editingPartId = null; save(); render(); toast("Peça salva.");
+}
+function adjustPart(id, d) { const p = findPart(id); if (p) { p.qty = Math.max(0, p.qty + d); save(); render(); } }
+function deletePart(id) {
+  const p = findPart(id); if (!p) return;
+  if (!confirm("Excluir a peça " + p.name + "?")) return;
+  S.parts = S.parts.filter((x) => x.id !== id); save(); render(); toast("Peça excluída.");
+}
+
+/* ============ Serviços ============ */
+let editingServiceId = null;
+function viewServicos() {
+  let h = '<h2>Serviços</h2><div class="muted small" style="margin-bottom:10px">Catálogo só com nomes e dias de garantia — o preço é definido por aparelho em cada OS.</div>';
+  if (editingServiceId !== null) {
+    const sv = editingServiceId ? findService(editingServiceId) : { name: "", warrantyDays: 90 };
+    h += '<div class="card"><label>Nome do serviço</label><input id="svName" value="' + esc(sv.name) + '">' +
+      '<label>Dias de garantia</label><input id="svDays" type="number" value="' + sv.warrantyDays + '">' +
+      '<div class="row" style="margin-top:12px"><button class="btn" onclick="saveService()">Salvar</button><button class="btn ghost" onclick="editingServiceId=null;render()">Cancelar</button></div></div>';
+  } else h += '<button class="btn block" onclick="editingServiceId=0;render()">+ Novo serviço</button><div style="height:12px"></div>';
+  h += S.services.map((sv) => '<div class="card"><div class="row"><b>' + esc(sv.name) + '</b><span class="spacer"></span><span class="muted small">garantia ' + sv.warrantyDays + ' dias</span>' +
+    '<button class="btn small ghost" onclick="editingServiceId=' + sv.id + ';render()">Editar</button><button class="btn small danger" onclick="deleteService(' + sv.id + ')">Excluir</button></div></div>').join("");
+  return h;
+}
+function saveService() {
+  const name = $("#svName").value.trim(); if (!name) return toast("Dê um nome para o serviço.");
+  const days = parseInt($("#svDays").value) || 0;
+  if (editingServiceId) Object.assign(findService(editingServiceId), { name, warrantyDays: days });
+  else S.services.push({ id: S.seq.service++, name, warrantyDays: days });
+  editingServiceId = null; save(); render(); toast("Serviço salvo.");
+}
+function deleteService(id) {
+  const sv = findService(id); if (!sv) return;
+  if (!confirm("Excluir o serviço " + sv.name + "?")) return;
+  S.services = S.services.filter((x) => x.id !== id); save(); render(); toast("Serviço excluído.");
+}
+
+/* ============ Financeiro ============ */
+let finPeriod = "mes";
+function viewFinanceiro() {
+  const now = new Date();
+  const inPeriod = (iso) => finPeriod === "tudo" || (new Date(iso).getMonth() === now.getMonth() && new Date(iso).getFullYear() === now.getFullYear());
+  const txs = S.transactions.filter((t) => inPeriod(t.date)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const rec = txs.filter((t) => t.type === "receita").reduce((a, t) => a + t.amountCents, 0);
+  const des = txs.filter((t) => t.type === "despesa").reduce((a, t) => a + t.amountCents, 0);
+  const lucroOS = S.orders.filter((o) => o.kind === "os" && o.status === "pago_entregue" && inPeriod(o.deliveredAt || o.updatedAt))
+    .reduce((a, o) => a + orderTotal(o) - orderCost(o), 0);
+  const pendentes = S.orders.filter((o) => o.kind === "os" && o.status !== "cancelado" && orderTotal(o) - (o.paidCents || 0) > 0);
+  let h = '<h2>Financeiro</h2><div class="row"><button class="btn small ' + (finPeriod === "mes" ? "" : "ghost") + '" onclick="finPeriod=\'mes\';render()">Este mês</button><button class="btn small ' + (finPeriod === "tudo" ? "" : "ghost") + '" onclick="finPeriod=\'tudo\';render()">Tudo</button></div><div style="height:12px"></div>';
+  h += '<div class="grid2"><div class="stat green"><div class="n">' + fmtBRL(rec) + '</div><div class="l">Receitas</div></div>' +
+    '<div class="stat warn"><div class="n">' + fmtBRL(des) + '</div><div class="l">Despesas</div></div>' +
+    '<div class="stat blue"><div class="n">' + fmtBRL(rec - des) + '</div><div class="l">Saldo do período</div></div>' +
+    '<div class="stat"><div class="n">' + fmtBRL(lucroOS) + '</div><div class="l">Lucro das OS entregues</div></div></div>';
+  h += '<div class="card"><h3 style="margin-top:0">A receber: ' + fmtBRL(receivableCents()) + "</h3>" +
+    (pendentes.length ? pendentes.map((o) => '<div class="kv"><span>OS #' + o.number + " · " + esc(o.clientName) + "</span><b>" + fmtBRL(orderTotal(o) - (o.paidCents || 0)) + "</b></div>").join("") : '<div class="muted small">Nenhum saldo pendente.</div>') + "</div>";
+  h += '<div class="card"><h3 style="margin-top:0">Novo lançamento</h3>' +
+    '<label>Tipo</label><select id="txType"><option value="despesa">Despesa</option><option value="receita">Receita</option></select>' +
+    '<label>Descrição</label><input id="txDesc" placeholder="Ex.: compra de telas, aluguel…">' +
+    '<label>Valor (R$)</label><input id="txVal" inputmode="decimal" placeholder="0,00">' +
+    '<button class="btn block" style="margin-top:12px" onclick="addTransaction()">Lançar</button></div>';
+  h += "<h3>Lançamentos</h3>" + (txs.length ? txs.map((t) => '<div class="card"><div class="row"><span>' + esc(t.description) + '</span><span class="spacer"></span><b style="color:' + (t.type === "receita" ? "var(--ok)" : "var(--bad)") + '">' + (t.type === "receita" ? "+" : "−") + " " + fmtBRL(t.amountCents) + '</b><button class="btn small danger" onclick="deleteTransaction(' + t.id + ')">✕</button></div><div class="muted small">' + fmtDateTime(t.date) + "</div></div>").join("") : '<div class="empty">Nenhum lançamento no período.</div>');
+  return h;
+}
+function addTransaction() {
+  const desc = $("#txDesc").value.trim(); const val = parseMoney($("#txVal").value);
+  if (!desc || val <= 0) return toast("Informe descrição e valor.");
+  S.transactions.push({ id: S.seq.transaction++, type: $("#txType").value, description: desc, amountCents: val, date: nowISO(), orderId: null });
+  save(); render(); toast("Lançamento registrado.");
+}
+function deleteTransaction(id) {
+  if (!confirm("Excluir este lançamento?")) return;
+  S.transactions = S.transactions.filter((t) => t.id !== id); save(); render();
+}
+
+/* ============ Garantias ============ */
+function viewGarantias() {
+  const now = Date.now();
+  const list = S.orders.filter((o) => o.kind === "os" && o.status === "pago_entregue" && o.warrantyUntil)
+    .sort((a, b) => (a.warrantyUntil || "").localeCompare(b.warrantyUntil || ""));
+  let h = "<h2>Garantias</h2>";
+  if (!list.length) return h + '<div class="empty">Nenhuma garantia ativa. Elas aparecem aqui quando uma OS é entregue.</div>';
+  h += list.map((o) => {
+    const days = Math.ceil((new Date(o.warrantyUntil).getTime() - now) / 86400000);
+    const tag = days < 0 ? '<span class="badge b-recusado">vencida</span>' : days <= 30 ? '<span class="badge b-aguardando_peca">vence em ' + days + " dia(s)</span>" : '<span class="badge b-concluido">ativa</span>';
+    return '<div class="oscard" onclick="openOrder(' + o.id + ')"><div class="head"><span class="num">OS #' + o.number + "</span>" + tag + '<span class="spacer"></span><b>' + fmtDate(o.warrantyUntil) + "</b></div>" +
+      '<div class="dev" style="margin-top:4px">' + esc(deviceName(o)) + '</div><div class="muted small">' + esc(o.clientName) + " · " + esc(servicesSummary(o)) + "</div></div>";
+  }).join("");
+  return h;
+}
+
+/* ============ Loja / configurações ============ */
+function viewLoja() {
+  const st = S.settings;
+  return '<h2>Loja e portal</h2><div class="card">' +
+    '<label>Nome da loja</label><input id="stName" value="' + esc(st.shopName) + '">' +
+    '<label>Endereço</label><input id="stAddr" value="' + esc(st.shopAddress) + '">' +
+    '<label>WhatsApp da loja</label><input id="stPhone" value="' + esc(st.shopPhone) + '">' +
+    '<label>Instagram</label><input id="stInsta" value="' + esc(st.shopInstagram) + '">' +
+    '<label>Link do portal do cliente</label><input id="stPortal" value="' + esc(st.portalUrl) + '">' +
+    '<label>Texto de garantia (condições)</label><textarea id="stWarranty" style="min-height:130px">' + esc(st.warrantyText) + "</textarea>" +
+    '<button class="btn block" style="margin-top:14px" onclick="saveSettings()">Salvar dados da loja</button></div>' +
+    '<div class="card"><h3 style="margin-top:0">Sincronização do portal</h3>' +
+    '<div class="muted small">O portal do cliente lê um arquivo de status publicado no GitHub. Cole aqui o token de acesso (fine-grained, só do repositório techmarques-portal, permissão Contents: Read and write). Ele fica salvo só neste aparelho.</div>' +
+    '<label>Token do GitHub</label><input id="stToken" type="password" value="' + esc(st.githubToken || "") + '" placeholder="github_pat_…" autocomplete="off">' +
+    '<div class="row wrap" style="margin-top:12px"><button class="btn" onclick="saveToken()">Salvar token</button><button class="btn ghost" onclick="syncPortal(true)">Sincronizar portal agora</button></div>' +
+    '<div id="lastSyncText" class="muted small" style="margin-top:10px">' + (S.lastSync ? "Última sincronização: " + fmtDateTime(S.lastSync) : "Ainda não sincronizou neste aparelho.") + "</div></div>" +
+    '<div class="card"><h3 style="margin-top:0">Instalar o app</h3><div class="muted small" style="margin-bottom:10px">Instale para abrir em tela cheia, com ícone na tela inicial e funcionamento sem internet.</div>' +
+    '<button class="btn block" id="installBtn2" onclick="doInstall()">Instalar app</button></div>';
+}
+function bindLoja() { const b = $("#installBtn2"); if (b && !installPrompt) b.textContent = "Instalar app (menu do navegador → Adicionar à tela inicial)"; }
+function saveSettings() {
+  Object.assign(S.settings, {
+    shopName: $("#stName").value.trim(), shopAddress: $("#stAddr").value.trim(), shopPhone: $("#stPhone").value.trim(),
+    shopInstagram: $("#stInsta").value.trim(), portalUrl: $("#stPortal").value.trim(), warrantyText: $("#stWarranty").value.trim()
+  });
+  save(); toast("Dados da loja salvos.");
+}
+function saveToken() {
+  S.settings.githubToken = $("#stToken").value.trim(); save();
+  toast(S.settings.githubToken ? "Token salvo neste aparelho. Sincronizando…" : "Token removido.");
+  if (S.settings.githubToken) syncPortal(true); else setSyncChip("", "portal: sem token");
+}
+
+/* ============ Backup ============ */
+function viewBackup() {
+  return '<h2>Backup</h2><div class="card"><h3 style="margin-top:0">Exportar</h3>' +
+    '<div class="muted small" style="margin-bottom:10px">Baixa um arquivo JSON com clientes, OS, orçamentos, peças, serviços, financeiro e configurações. As fotos das OS ficam no aparelho e não entram no arquivo.</div>' +
+    '<button class="btn block" onclick="exportBackup()">Baixar backup (JSON)</button></div>' +
+    '<div class="card"><h3 style="margin-top:0">Importar</h3>' +
+    '<div class="muted small" style="margin-bottom:10px">Substitui todos os dados atuais pelos do arquivo. Faça um backup antes, por segurança.</div>' +
+    '<input type="file" id="importFile" accept="application/json,.json">' +
+    '<button class="btn block danger" style="margin-top:12px" onclick="importBackup()">Importar e substituir dados</button></div>';
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "reparo-celular-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click(); URL.revokeObjectURL(a.href);
+  toast("Backup baixado.");
+}
+function importBackup() {
+  const f = $("#importFile").files[0]; if (!f) return toast("Escolha o arquivo de backup.");
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!data || !Array.isArray(data.orders) || !data.settings) throw new Error("arquivo inválido");
+      if (!confirm("Substituir TODOS os dados atuais pelos do backup?")) return;
+      S = Object.assign(seedState(), data);
+      save(); scheduleSync(); go("painel"); toast("Backup importado com sucesso.");
+    } catch (e) { toast("Não deu para importar: " + e.message); }
+  };
+  r.readAsText(f);
+}
+
+/* ============ Detalhe da OS ============ */
+function openOrder(id) { detailOrderId = id; go("os-detail"); }
+function viewOrderDetail() {
+  const o = findOrder(detailOrderId);
+  if (!o) return '<div class="empty">OS não encontrada.</div>';
+  const total = orderTotal(o), cost = orderCost(o), saldo = total - (o.paidCents || 0);
+  const delivered = o.kind === "os" && o.status === "pago_entregue";
+  let h = '<button class="btn small ghost" onclick="go(\'' + (o.kind === "orcamento" ? "orcamentos" : "bancada") + '\')">← Voltar</button>';
+  h += '<h2 style="margin-top:10px">' + (o.kind === "orcamento" ? "Orçamento" : "OS") + " #" + o.number + " " + badge(o) + "</h2>";
+  if (delivered) {
+    h += '<div class="card warr-hl"><b>Entregue! Enviar a garantia pro cliente?</b>' +
+      '<div class="muted small" style="margin:6px 0 10px">Garantia válida até <b>' + fmtDate(o.warrantyUntil) + "</b> (" + (o.warrantyDays || 0) + " dias).</div>" +
+      '<a class="btn green block" target="_blank" href="' + waLink(o.clientPhone, warrantyMessage(o)) + '">Enviar garantia no WhatsApp</a></div>';
+  }
+  h += '<div class="card">' +
+    '<div class="kv"><span>Cliente</span><b>' + esc(o.clientName) + "</b></div>" +
+    '<div class="kv"><span>WhatsApp</span><b>' + esc(o.clientPhone) + "</b></div>" +
+    '<div class="kv"><span>Aparelho</span><b>' + esc(deviceName(o)) + "</b></div>" +
+    (o.imei ? '<div class="kv"><span>IMEI</span><b>' + esc(o.imei) + "</b></div>" : "") +
+    (o.password ? '<div class="kv"><span>Senha</span><b>' + esc(o.password) + "</b></div>" : "") +
+    (o.defect ? '<div class="kv"><span>Defeito relatado</span><b>' + esc(o.defect) + "</b></div>" : "") +
+    (o.diagnosis ? '<div class="kv"><span>Diagnóstico</span><b>' + esc(o.diagnosis) + "</b></div>" : "") +
+    (o.accessories ? '<div class="kv"><span>Acessórios</span><b>' + esc(o.accessories) + "</b></div>" : "") +
+    '<div class="kv"><span>Código de acompanhamento</span><b>' + esc(o.trackingCode) + "</b></div>" +
+    '<div class="kv"><span>Previsão</span><b>' + fmtDate(o.dueAt) + "</b></div>" +
+    (o.warrantyUntil ? '<div class="kv"><span>Garantia até</span><b>' + fmtDate(o.warrantyUntil) + "</b></div>" : "") +
+    "</div>";
+  const checks = Object.entries(o.checklist || {});
+  if (checks.length) h += '<div class="card"><h3 style="margin-top:0">Checklist de entrada</h3>' + checks.map(([k, v]) => '<div class="kv"><span>' + esc(k) + "</span><b>" + (v ? "✓ ok" : "✗") + "</b></div>").join("") + "</div>";
+  h += '<div class="card"><h3 style="margin-top:0">Itens</h3><table><tr><th>Descrição</th><th class="r">Qtd</th><th class="r">Valor</th></tr>' +
+    (o.items || []).map((i) => "<tr><td>" + esc(i.description) + '</td><td class="r">' + (i.qty || 1) + '</td><td class="r">' + fmtBRL((i.qty || 1) * (i.unitPriceCents || 0)) + "</td></tr>").join("") + "</table>" +
+    '<div class="kv"><span>Total</span><b>' + fmtBRL(total) + "</b></div>" +
+    '<div class="kv"><span>Custos (peças)</span><b>' + fmtBRL(cost) + "</b></div>" +
+    '<div class="kv"><span>Lucro da OS</span><b>' + fmtBRL(total - cost) + "</b></div>" +
+    '<div class="kv"><span>Pago' + (o.paymentMethod ? " (" + esc(o.paymentMethod) + ")" : "") + '</span><b>' + fmtBRL(o.paidCents || 0) + "</b></div>" +
+    '<div class="kv"><span>Saldo</span><b>' + fmtBRL(Math.max(0, saldo)) + "</b></div></div>";
+  h += '<div class="card"><h3 style="margin-top:0">Fotos do aparelho</h3><div id="photoArea"><div class="muted small">Carregando…</div></div>' +
+    '<label class="btn ghost block" style="margin-top:10px">📷 Adicionar foto<input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none"></label></div>';
+  h += '<div class="card"><h3 style="margin-top:0">Ações</h3><div class="row wrap">';
+  if (o.kind === "os" && NEXT_STAGE[o.status]) h += '<button class="btn" onclick="advanceStage(' + o.id + ')">Avançar → ' + STAGE_LABEL[NEXT_STAGE[o.status]] + "</button>";
+  if (o.kind === "os" && o.status !== "cancelado") h += '<button class="btn ghost" onclick="changeStatus(' + o.id + ')">Mudar etapa</button>';
+  if (o.kind === "orcamento" && o.quoteStatus === "pendente") h += '<button class="btn green" onclick="approveQuote(' + o.id + ')">Aprovar → virar OS</button><button class="btn danger" onclick="refuseQuote(' + o.id + ')">Recusar</button>';
+  if (saldo > 0 && o.kind === "os" && o.status !== "cancelado") h += '<button class="btn ghost" onclick="registerPayment(' + o.id + ')">Registrar pagamento</button>';
+  h += '<button class="btn ghost" onclick="openOrderForm(' + o.id + ',\'' + o.kind + '\')">Editar</button>';
+  h += '<a class="btn green" target="_blank" href="' + waLink(o.clientPhone, trackingMessage(o)) + '">Enviar acompanhamento</a>';
+  if (delivered) h += '<a class="btn green" target="_blank" href="' + waLink(o.clientPhone, warrantyMessage(o)) + '">Enviar garantia no WhatsApp</a>';
+  h += '</div><div class="row wrap" style="margin-top:10px">' +
+    '<button class="btn small ghost" onclick="printDoc(' + o.id + ',\'os\')">Imprimir OS</button>' +
+    '<button class="btn small ghost" onclick="printDoc(' + o.id + ',\'recibo\')">Imprimir recibo</button>' +
+    '<button class="btn small ghost" onclick="printDoc(' + o.id + ',\'garantia\')">Imprimir garantia</button>' +
+    '<button class="btn small danger" onclick="deleteOrder(' + o.id + ')">Excluir</button></div></div>';
+  if (delivered) h += '<div class="card"><h3 style="margin-top:0">Garantia do cliente</h3><div class="kv"><span>Validade</span><b>' + fmtDate(o.warrantyUntil) + "</b></div><div class=\"kv\"><span>Prazo</span><b>" + (o.warrantyDays || 0) + ' dias</b></div><a class="btn green block" style="margin-top:10px" target="_blank" href="' + waLink(o.clientPhone, warrantyMessage(o)) + '">Enviar garantia no WhatsApp</a></div>';
+  return h;
+}
+async function bindOrderDetail() {
+  const o = findOrder(detailOrderId); if (!o) return;
+  const area = $("#photoArea");
+  const ps = await photosOf(o.id);
+  if (!idbOk) { area.innerHTML = '<div class="muted small">Fotos indisponíveis neste navegador.</div>'; return; }
+  area.innerHTML = ps.length ? '<div class="photos">' + ps.map((p) => '<div class="ph"><img src="' + p.dataUrl + '"><button class="del" onclick="removePhoto(\'' + p.id + '\')">✕</button></div>').join("") + "</div>" : '<div class="muted small">Nenhuma foto ainda.</div>';
+  const inp = $("#photoInput");
+  if (inp) inp.addEventListener("change", async () => {
+    if (!inp.files[0]) return;
+    try { await photoAdd(o.id, inp.files[0]); toast("Foto adicionada."); bindOrderDetail(); }
+    catch (e) { toast("Não deu para salvar a foto."); }
+  });
+}
+async function removePhoto(id) { await photoDel(id); bindOrderDetail(); }
+function changeStatus(id) {
+  const o = findOrder(id); if (!o) return;
+  const opts = STAGES.map(([v, l], i) => (i + 1) + " - " + l).join("\n");
+  const r = prompt("Nova etapa da OS #" + o.number + ":\n" + opts + "\n\nDigite o número:", "");
+  const idx = parseInt(r) - 1;
+  if (isNaN(idx) || !STAGES[idx]) return;
+  setOrderStatus(o, STAGES[idx][0]); render(); toast("Etapa atualizada: " + STAGES[idx][1]);
+}
+function registerPayment(id) {
+  const o = findOrder(id); if (!o) return;
+  const saldo = orderTotal(o) - (o.paidCents || 0);
+  const v = prompt("Valor recebido (R$). Saldo atual: " + fmtBRL(saldo), moneyInput(Math.max(0, saldo)));
+  if (v === null) return;
+  const cents = parseMoney(v); if (cents <= 0) return toast("Valor inválido.");
+  const old = o.paidCents || 0;
+  o.paidCents = old + cents;
+  const m = prompt("Forma de pagamento (Pix, dinheiro, cartão…):", o.paymentMethod || "Pix");
+  if (m) o.paymentMethod = m;
+  registerPaymentDelta(o, old);
+  o.updatedAt = nowISO(); save(); render(); toast("Pagamento registrado.");
+}
+function approveQuote(id) {
+  const o = findOrder(id); if (!o) return;
+  o.kind = "os"; o.quoteStatus = "aprovado"; o.status = "analise"; o.updatedAt = nowISO();
+  save(); scheduleSync(); render(); toast("Orçamento aprovado e convertido em OS #" + o.number + ".");
+}
+function refuseQuote(id) {
+  const o = findOrder(id); if (!o) return;
+  o.quoteStatus = "recusado"; o.updatedAt = nowISO(); save(); scheduleSync(); render(); toast("Orçamento recusado.");
+}
+async function deleteOrder(id) {
+  const o = findOrder(id); if (!o) return;
+  if (!confirm("Excluir " + (o.kind === "orcamento" ? "o orçamento" : "a OS") + " #" + o.number + "? O estoque usado será devolvido.")) return;
+  stockReverse(o);
+  S.transactions = S.transactions.filter((t) => t.orderId !== id);
+  S.orders = S.orders.filter((x) => x.id !== id);
+  await photosDelOrder(id);
+  save(); scheduleSync(); go(o.kind === "orcamento" ? "orcamentos" : "bancada"); toast("Excluído.");
+}
+
+/* ============ Mensagens WhatsApp ============ */
+function trackingMessage(o) {
+  const st = S.settings;
+  const etapa = o.kind === "orcamento" ? "Orçamento aguardando aprovação" : STAGE_LABEL[o.status];
+  return "Olá, " + o.clientName + "! Aqui é da " + st.shopName + ". 🔧\n" +
+    "Sua " + (o.kind === "orcamento" ? "solicitação" : "ordem de serviço") + " #" + o.number + " (" + deviceName(o) + ") está na etapa: " + etapa + ".\n" +
+    "Acompanhe o andamento pelo site: " + st.portalUrl + "\n" +
+    "Código de acompanhamento: " + o.trackingCode + "\n" +
+    "É só informar o código e este número de WhatsApp. Qualquer dúvida, chama a gente!";
+}
+function warrantyMessage(o) {
+  const st = S.settings;
+  return "Olá, " + o.clientName + "! Seu aparelho foi entregue. ✅\n" +
+    "Aparelho: " + deviceName(o) + "\n" +
+    "Serviço: " + servicesSummary(o) + "\n" +
+    "Ordem de serviço: #" + o.number + "\n" +
+    "Data da entrega: " + fmtDate(o.deliveredAt) + "\n" +
+    "Garantia válida até " + fmtDate(o.warrantyUntil) + " (" + (o.warrantyDays || 0) + " dias).\n" +
+    "Condições: " + (st.warrantyText || "A garantia cobre o serviço realizado e a peça substituída.") + "\n" +
+    "Guarde este comprovante. Você também pode consultar sua garantia no site: " + st.portalUrl + " (código " + o.trackingCode + ").\n" +
+    st.shopName + " — Assistência Técnica\n" + st.shopAddress + " · WhatsApp " + st.shopPhone + " · Instagram " + st.shopInstagram;
+}
+
+/* ============ Formulário de OS / orçamento ============ */
+let F = null;
+function blankOrder(kind) {
+  return {
+    id: null, kind, number: null, clientId: null, clientName: "", clientPhone: "",
+    clientAddress: "", clientDocument: "", clientEmail: "", clientNotes: "",
+    brand: "", model: "", imei: "", password: "", defect: "", diagnosis: "", accessories: "",
+    checklist: {}, items: [{ description: "", serviceId: null, partId: null, qty: 1, unitPriceCents: 0, costCents: 0 }],
+    status: "analise", quoteStatus: "pendente", paidCents: 0, paymentMethod: "",
+    dueAt: "", warrantyDays: 0, trackingCode: genCode()
+  };
+}
+function openOrderForm(id, kind) {
+  formKind = kind; editingOrderId = id;
+  if (id) {
+    const o = findOrder(id);
+    F = JSON.parse(JSON.stringify(o));
+    const c = o.clientId ? findClient(o.clientId) : null;
+    F.clientAddress = c ? c.address || "" : ""; F.clientDocument = c ? c.document || "" : "";
+    F.clientEmail = c ? c.email || "" : ""; F.clientNotes = c ? c.notes || "" : "";
+    F.dueAt = toLocalInput(o.dueAt);
+    if (!F.items || !F.items.length) F.items = [{ description: "", serviceId: null, partId: null, qty: 1, unitPriceCents: 0, costCents: 0 }];
+  } else F = blankOrder(kind);
+  go("os-form");
+}
+function itemRowHtml(it, idx) {
+  const svcOpts = '<option value="">Serviço do catálogo (opcional)</option>' + S.services.map((s) => '<option value="' + s.id + '"' + (it.serviceId === s.id ? " selected" : "") + ">" + esc(s.name) + "</option>").join("");
+  const partOpts = '<option value="">Peça do estoque (opcional)</option>' + S.parts.map((p) => '<option value="' + p.id + '"' + (it.partId === p.id ? " selected" : "") + ">" + esc(p.name) + " (" + p.qty + " un.)</option>").join("");
+  return '<div class="itemrow" data-idx="' + idx + '">' +
+    '<label>Descrição</label><input data-f="description" value="' + esc(it.description) + '" placeholder="Ex.: Troca de tela">' +
+    '<label>Serviço</label><select data-f="serviceId">' + svcOpts + "</select>" +
+    '<label>Peça do estoque</label><select data-f="partId">' + partOpts + "</select>" +
+    '<div class="grid2"><div><label>Qtd</label><input data-f="qty" type="number" min="1" value="' + (it.qty || 1) + '"></div>' +
+    '<div><label>Preço (R$)</label><input data-f="price" inputmode="decimal" value="' + moneyInput(it.unitPriceCents) + '"><div class="hint" data-hint></div></div>' +
+    '<div><label>Custo (R$)</label><input data-f="cost" inputmode="decimal" value="' + moneyInput(it.costCents) + '"></div>' +
+    '<div><label>&nbsp;</label><button class="btn small danger" onclick="removeItem(' + idx + ')">Remover item</button></div></div></div>';
+}
+function viewOrderForm() {
+  const isQuote = F.kind === "orcamento";
+  const clientOpts = '<option value="">Novo cliente (preencha abaixo)</option>' + S.clients.map((c) => '<option value="' + c.id + '"' + (F.clientId === c.id ? " selected" : "") + ">" + esc(c.name) + " · " + esc(c.phone) + "</option>").join("");
+  const checks = CHECKLIST_ITEMS.map((k) => '<label><input type="checkbox" data-check="' + esc(k) + '"' + (F.checklist && F.checklist[k] ? " checked" : "") + ">" + esc(k) + "</label>").join("");
+  let h = '<button class="btn small ghost" onclick="go(\'' + (editingOrderId ? "os-detail" : isQuote ? "orcamentos" : "bancada") + '\')">← Voltar</button>';
+  h += "<h2 style=\"margin-top:10px\">" + (editingOrderId ? "Editar " : "Nova ") + (isQuote ? "orçamento" : "OS") + (F.number ? " #" + F.number : "") + "</h2>";
+  h += '<div class="card"><h3 style="margin-top:0">Cliente</h3>' +
+    '<label>Cliente cadastrado</label><select id="fClientSel">' + clientOpts + "</select>" +
+    '<label>Nome *</label><input id="fClientName" value="' + esc(F.clientName) + '">' +
+    '<label>WhatsApp (com DDD) *</label><input id="fClientPhone" inputmode="tel" value="' + esc(F.clientPhone) + '" placeholder="(83) 99999-9999">' +
+    '<label>Endereço</label><input id="fClientAddress" value="' + esc(F.clientAddress) + '">' +
+    '<div class="grid2"><div><label>Documento</label><input id="fClientDoc" value="' + esc(F.clientDocument) + '"></div>' +
+    '<div><label>E-mail</label><input id="fClientEmail" inputmode="email" value="' + esc(F.clientEmail) + '"></div></div>' +
+    '<label>Observações do cliente</label><input id="fClientNotes" value="' + esc(F.clientNotes) + '"></div>';
+  h += '<div class="card"><h3 style="margin-top:0">Aparelho</h3>' +
+    '<div class="grid2"><div><label>Marca</label><input id="fBrand" value="' + esc(F.brand) + '" placeholder="Samsung, Xiaomi…"></div>' +
+    '<div><label>Modelo</label><input id="fModel" value="' + esc(F.model) + '" placeholder="Galaxy A54"></div></div>' +
+    '<div class="grid2"><div><label>IMEI / nº de série</label><input id="fImei" value="' + esc(F.imei) + '"></div>' +
+    '<div><label>Senha do aparelho</label><input id="fPassword" value="' + esc(F.password) + '"></div></div>' +
+    '<label>Defeito relatado</label><textarea id="fDefect">' + esc(F.defect) + "</textarea>" +
+    '<label>Diagnóstico técnico</label><textarea id="fDiagnosis">' + esc(F.diagnosis) + "</textarea>" +
+    '<label>Acessórios entregues</label><input id="fAccessories" value="' + esc(F.accessories) + '" placeholder="Capa, chip, carregador…">' +
+    '<label>Checklist de entrada</label><div class="checks">' + checks + "</div></div>";
+  h += '<div class="card"><h3 style="margin-top:0">Itens e valores</h3><div id="itemsArea">' + F.items.map(itemRowHtml).join("") + '</div>' +
+    '<button class="btn ghost block" onclick="addItem()">+ Adicionar item</button>' +
+    '<div id="totalsArea" style="margin-top:12px"></div></div>';
+  h += '<div class="card"><h3 style="margin-top:0">Pagamento e prazos</h3>' +
+    '<div class="grid2"><div><label>Valor pago (R$)</label><input id="fPaid" inputmode="decimal" value="' + moneyInput(F.paidCents) + '"></div>' +
+    '<div><label>Forma de pagamento</label><input id="fPayMethod" value="' + esc(F.paymentMethod) + '" placeholder="Pix, dinheiro…"></div>' +
+    '<div><label>Previsão de entrega</label><input id="fDue" type="datetime-local" value="' + esc(F.dueAt) + '"></div>' +
+    '<div><label>Dias de garantia</label><input id="fWarranty" type="number" value="' + (F.warrantyDays || 0) + '"></div></div>' +
+    (isQuote ? '<label>Status do orçamento</label><select id="fQuoteStatus"><option value="pendente"' + (F.quoteStatus === "pendente" ? " selected" : "") + '>Pendente</option><option value="aprovado"' + (F.quoteStatus === "aprovado" ? " selected" : "") + '>Aprovado</option><option value="recusado"' + (F.quoteStatus === "recusado" ? " selected" : "") + ">Recusado</option></select>"
+      : '<label>Etapa</label><select id="fStatus">' + STAGES.map(([v, l]) => '<option value="' + v + '"' + (F.status === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select>") +
+    '<div class="muted small" style="margin-top:10px">Código de acompanhamento: <b>' + esc(F.trackingCode) + "</b></div></div>";
+  h += '<button class="btn block" style="padding:16px" onclick="saveOrderForm()">Salvar ' + (isQuote ? "orçamento" : "OS") + "</button>";
+  return h;
+}
+function collectItems() {
+  return $$("#itemsArea .itemrow").map((row) => ({
+    description: row.querySelector('[data-f="description"]').value.trim(),
+    serviceId: row.querySelector('[data-f="serviceId"]').value ? Number(row.querySelector('[data-f="serviceId"]').value) : null,
+    partId: row.querySelector('[data-f="partId"]').value ? Number(row.querySelector('[data-f="partId"]').value) : null,
+    qty: Math.max(1, parseInt(row.querySelector('[data-f="qty"]').value) || 1),
+    unitPriceCents: parseMoney(row.querySelector('[data-f="price"]').value),
+    costCents: parseMoney(row.querySelector('[data-f="cost"]').value)
+  }));
+}
+function refreshTotals() {
+  const items = collectItems();
+  const total = items.reduce((a, i) => a + i.qty * i.unitPriceCents, 0);
+  const cost = items.reduce((a, i) => a + i.qty * i.costCents, 0);
+  const paid = parseMoney($("#fPaid").value);
+  $("#totalsArea").innerHTML =
+    '<div class="kv"><span>Total</span><b>' + fmtBRL(total) + "</b></div>" +
+    '<div class="kv"><span>Custos</span><b>' + fmtBRL(cost) + "</b></div>" +
+    '<div class="kv"><span>Lucro</span><b>' + fmtBRL(total - cost) + "</b></div>" +
+    '<div class="kv"><span>Saldo a receber</span><b>' + fmtBRL(Math.max(0, total - paid)) + "</b></div>";
+  const w = maxWarrantyFromItems(items);
+  if (w > 0) $("#fWarranty").value = w;
+}
+function bindOrderForm() {
+  refreshTotals();
+  $("#itemsArea").addEventListener("input", (e) => {
+    const row = e.target.closest(".itemrow"); if (!row) return;
+    const f = e.target.dataset.f;
+    if (f === "serviceId") {
+      const sv = findService(Number(e.target.value));
+      const desc = row.querySelector('[data-f="description"]');
+      if (sv && !desc.value.trim()) desc.value = sv.name;
+      if (sv) {
+        const sug = suggestPrice($("#fModel").value, sv.id, editingOrderId);
+        const hint = row.querySelector("[data-hint]");
+        if (sug) { row.querySelector('[data-f="price"]').value = moneyInput(sug); hint.textContent = "Último preço neste modelo: " + fmtBRL(sug); }
+        else hint.textContent = "";
+      }
+    }
+    if (f === "partId") {
+      const p = findPart(Number(e.target.value));
+      if (p) {
+        row.querySelector('[data-f="cost"]').value = moneyInput(p.costCents);
+        if (p.salePriceCents > 0 && parseMoney(row.querySelector('[data-f="price"]').value) === 0) row.querySelector('[data-f="price"]').value = moneyInput(p.salePriceCents);
+        const desc = row.querySelector('[data-f="description"]');
+        if (!desc.value.trim()) desc.value = p.name;
+      }
+    }
+    refreshTotals();
+  });
+  $("#fPaid").addEventListener("input", refreshTotals);
+  $("#fModel").addEventListener("input", () => {
+    $$("#itemsArea .itemrow").forEach((row) => {
+      const sid = row.querySelector('[data-f="serviceId"]').value;
+      if (!sid) return;
+      const sug = suggestPrice($("#fModel").value, Number(sid), editingOrderId);
+      row.querySelector("[data-hint]").textContent = sug ? "Último preço neste modelo: " + fmtBRL(sug) : "";
+    });
+  });
+  $("#fClientSel").addEventListener("change", (e) => {
+    const c = findClient(Number(e.target.value)); if (!c) return;
+    $("#fClientName").value = c.name; $("#fClientPhone").value = c.phone;
+    $("#fClientAddress").value = c.address || ""; $("#fClientDoc").value = c.document || "";
+    $("#fClientEmail").value = c.email || ""; $("#fClientNotes").value = c.notes || "";
+  });
+}
+function addItem() {
+  F.items = collectItems();
+  F.items.push({ description: "", serviceId: null, partId: null, qty: 1, unitPriceCents: 0, costCents: 0 });
+  $("#itemsArea").innerHTML = F.items.map(itemRowHtml).join("");
+  refreshTotals();
+}
+function removeItem(idx) {
+  F.items = collectItems();
+  F.items.splice(idx, 1);
+  if (!F.items.length) F.items = [{ description: "", serviceId: null, partId: null, qty: 1, unitPriceCents: 0, costCents: 0 }];
+  $("#itemsArea").innerHTML = F.items.map(itemRowHtml).join("");
+  refreshTotals();
+}
+function saveOrderForm() {
+  const name = $("#fClientName").value.trim();
+  const phone = $("#fClientPhone").value.trim();
+  if (!name) return toast("Informe o nome do cliente.");
+  if (normPhone(phone).length < 10) return toast("Informe o WhatsApp do cliente com DDD.");
+  const items = collectItems().filter((i) => i.description);
+  if (!items.length) return toast("Adicione pelo menos um item com descrição.");
+  let clientId = $("#fClientSel").value ? Number($("#fClientSel").value) : null;
+  const cdata = { name, phone, address: $("#fClientAddress").value.trim(), document: $("#fClientDoc").value.trim(), email: $("#fClientEmail").value.trim(), notes: $("#fClientNotes").value.trim() };
+  if (clientId) Object.assign(findClient(clientId), cdata);
+  else { clientId = S.seq.client++; S.clients.push(Object.assign({ id: clientId, createdAt: nowISO() }, cdata)); }
+  const checklist = {};
+  $$("[data-check]").forEach((cb) => { checklist[cb.dataset.check] = cb.checked; });
+  const dueVal = $("#fDue").value;
+  const base = {
+    kind: F.kind, clientId, clientName: name, clientPhone: phone,
+    brand: $("#fBrand").value.trim(), model: $("#fModel").value.trim(),
+    imei: $("#fImei").value.trim(), password: $("#fPassword").value.trim(),
+    defect: $("#fDefect").value.trim(), diagnosis: $("#fDiagnosis").value.trim(),
+    accessories: $("#fAccessories").value.trim(), checklist, items,
+    paidCents: parseMoney($("#fPaid").value), paymentMethod: $("#fPayMethod").value.trim(),
+    dueAt: dueVal ? new Date(dueVal).toISOString() : null,
+    warrantyDays: parseInt($("#fWarranty").value) || 0,
+    trackingCode: F.trackingCode, updatedAt: nowISO()
+  };
+  let o;
+  if (editingOrderId) {
+    o = findOrder(editingOrderId);
+    const oldPaid = o.paidCents || 0;
+    stockReverse(o);
+    Object.assign(o, base);
+    if (F.kind === "orcamento") o.quoteStatus = $("#fQuoteStatus").value;
+    else { const st = $("#fStatus").value; if (st === "pago_entregue" && o.status !== "pago_entregue") deliverOrder(o); o.status = st; }
+    stockApply(o);
+    registerPaymentDelta(o, oldPaid);
+  } else {
+    o = Object.assign({ id: S.seq.order, number: S.seq.order, createdAt: nowISO(), deliveredAt: null, warrantyUntil: null, stockApplied: {} }, base);
+    S.seq.order++;
+    if (F.kind === "orcamento") { o.quoteStatus = $("#fQuoteStatus").value; o.status = "analise"; }
+    else { o.status = $("#fStatus").value; if (o.status === "pago_entregue") deliverOrder(o); }
+    S.orders.push(o);
+    stockApply(o);
+    registerPaymentDelta(o, 0);
+  }
+  save(); scheduleSync();
+  detailOrderId = o.id;
+  toast((F.kind === "orcamento" ? "Orçamento" : "OS") + " #" + o.number + " salvo(a).");
+  go("os-detail");
+}
+
+/* ============ Impressão ============ */
+function printHeader() {
+  const st = S.settings;
+  return '<div class="ph"><img src="logo.jpg"><div><h1>' + esc(st.shopName) + "</h1><div>Assistência Técnica de Celulares</div><div>" + esc(st.shopAddress) + "</div><div>WhatsApp " + esc(st.shopPhone) + " · Instagram " + esc(st.shopInstagram) + "</div></div></div>";
+}
+function printDoc(id, kind) {
+  const o = findOrder(id); if (!o) return;
+  const st = S.settings;
+  const total = orderTotal(o);
+  let h = printHeader();
+  if (kind === "os") {
+    h += "<h2>Ordem de Serviço #" + o.number + "</h2>" +
+      "<p><b>Cliente:</b> " + esc(o.clientName) + " · <b>WhatsApp:</b> " + esc(o.clientPhone) + "</p>" +
+      "<p><b>Aparelho:</b> " + esc(deviceName(o)) + (o.imei ? " · <b>IMEI:</b> " + esc(o.imei) : "") + "</p>" +
+      (o.defect ? "<p><b>Defeito relatado:</b> " + esc(o.defect) + "</p>" : "") +
+      (o.accessories ? "<p><b>Acessórios:</b> " + esc(o.accessories) + "</p>" : "") +
+      "<table><tr><th>Serviço / item</th><th class='r'>Qtd</th><th class='r'>Valor</th></tr>" +
+      (o.items || []).map((i) => "<tr><td>" + esc(i.description) + "</td><td class='r'>" + (i.qty || 1) + "</td><td class='r'>" + fmtBRL((i.qty || 1) * (i.unitPriceCents || 0)) + "</td></tr>").join("") + "</table>" +
+      "<p><b>Total:</b> " + fmtBRL(total) + " · <b>Pago:</b> " + fmtBRL(o.paidCents || 0) + " · <b>Saldo:</b> " + fmtBRL(Math.max(0, total - (o.paidCents || 0))) + "</p>" +
+      "<p><b>Previsão de entrega:</b> " + fmtDate(o.dueAt) + "</p>" +
+      '<div class="code">Acompanhe seu conserto: ' + esc(st.portalUrl) + "<br>Código: " + esc(o.trackingCode) + "</div>" +
+      '<div class="sig"><div>Assinatura do cliente</div><div>' + esc(st.shopName) + "</div></div>";
+  } else if (kind === "recibo") {
+    h += "<h2>Recibo de Pagamento</h2>" +
+      "<p>Recebemos de <b>" + esc(o.clientName) + "</b> o valor de <b>" + fmtBRL(o.paidCents || 0) + "</b>" + (o.paymentMethod ? " via " + esc(o.paymentMethod) : "") + ", referente à ordem de serviço #" + o.number + " (" + esc(deviceName(o)) + " — " + esc(servicesSummary(o)) + ").</p>" +
+      "<p><b>Total do serviço:</b> " + fmtBRL(total) + " · <b>Saldo restante:</b> " + fmtBRL(Math.max(0, total - (o.paidCents || 0))) + "</p>" +
+      "<p>Belém/PB, " + fmtDate(nowISO()) + ".</p>" +
+      '<div class="sig"><div>' + esc(st.shopName) + "</div></div>";
+  } else {
+    h += "<h2>Termo de Garantia</h2>" +
+      "<p><b>Cliente:</b> " + esc(o.clientName) + " · <b>Aparelho:</b> " + esc(deviceName(o)) + (o.imei ? " · <b>IMEI:</b> " + esc(o.imei) : "") + "</p>" +
+      "<p><b>Serviço:</b> " + esc(servicesSummary(o)) + " · <b>OS:</b> #" + o.number + "</p>" +
+      "<p><b>Data da entrega:</b> " + fmtDate(o.deliveredAt) + " · <b>Garantia válida até:</b> " + fmtDate(o.warrantyUntil) + " (" + (o.warrantyDays || 0) + " dias)</p>" +
+      "<p>" + esc(st.warrantyText || "") + "</p>" +
+      '<div class="code">Consulte sua garantia: ' + esc(st.portalUrl) + "<br>Código: " + esc(o.trackingCode) + "</div>" +
+      '<div class="sig"><div>Assinatura do cliente</div><div>' + esc(st.shopName) + "</div></div>";
+  }
+  $("#printArea").innerHTML = h;
+  setTimeout(() => window.print(), 150);
+}
+
+/* ============ Instalação PWA ============ */
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; if (currentView === "painel") render(); });
+async function doInstall() {
+  if (installPrompt) {
+    installPrompt.prompt();
+    const r = await installPrompt.userChoice;
+    if (r.outcome === "accepted") toast("App instalado!");
+    installPrompt = null; render();
+  } else {
+    toast("No menu do navegador, toque em “Adicionar à tela inicial” / “Instalar app”.", 5000);
+  }
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+
+/* ============ Início ============ */
+save();
+if (S.settings.githubToken) setSyncChip("ok", "portal: pronto");
+else setSyncChip("", "portal: sem token");
+go("painel");
+</script>
+</body>
+</html>
