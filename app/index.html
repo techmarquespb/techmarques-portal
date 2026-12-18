@@ -339,16 +339,29 @@ async function syncPortal(manual) {
   syncing = true; setSyncChip("", "portal: sincronizando…");
   try {
     const payload = await buildPortalPayload();
-    const json = JSON.stringify(payload);
     const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
     let sha = null;
     const g = await fetch(GH_API, { headers });
-    if (g.ok) { const gj = await g.json(); sha = gj.sha; }
+    if (g.ok) {
+      const gj = await g.json(); sha = gj.sha;
+      // Merge: mantem itens publicados por outra origem (app do Muse) e
+      // substitui apenas os itens deste aparelho.
+      try {
+        const cur = JSON.parse(decodeURIComponent(escape(atob((gj.content || "").replace(/\n/g, "")))));
+        const prevKeys = S.syncKeys || [];
+        const merged = {};
+        Object.keys(cur.itens || {}).forEach(k => { if (!prevKeys.includes(k)) merged[k] = cur.itens[k]; });
+        Object.assign(merged, payload.itens);
+        payload.itens = merged;
+      } catch (e) { /* sem merge se nao der para ler o atual */ }
+    }
     else if (g.status !== 404) throw new Error("GitHub respondeu " + g.status);
+    const json = JSON.stringify(payload);
     const body = { message: "Atualizar status do portal", content: btoa(unescape(encodeURIComponent(json))) };
     if (sha) body.sha = sha;
     const p = await fetch(GH_API, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, headers), body: JSON.stringify(body) });
     if (!p.ok) throw new Error("GitHub respondeu " + p.status + " ao publicar");
+    S.syncKeys = Object.keys((await buildPortalPayload()).itens);
     S.lastSync = nowISO(); save();
     setSyncChip("ok", "portal: sincronizado");
     if (manual) toast("Portal sincronizado! Os clientes já veem o andamento atualizado.");

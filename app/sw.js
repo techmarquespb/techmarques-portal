@@ -1,4 +1,4 @@
-const CACHE = "reparo-celular-v1";
+const CACHE = "reparo-celular-v2";
 const SHELL = [
   "./",
   "index.html",
